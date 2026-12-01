@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import me.gblrod.composechatbot.data.room.entity.ChatEntity
+import me.gblrod.composechatbot.domain.model.MessageStatus
 
 @Dao
 interface ChatMessageDao {
@@ -23,7 +24,7 @@ interface ChatMessageDao {
     suspend fun completeUserMessage(userMessageId: Long, modelMessage: ChatEntity) {
         val updatedRows = updateMessageStatus(
             messageId = userMessageId,
-            status = "sent"
+            status = MessageStatus.SENT.value
         )
 
         check(updatedRows == 1) {
@@ -33,8 +34,19 @@ interface ChatMessageDao {
         insertMessage(modelMessage)
     }
 
-    @Query("UPDATE chat_messages SET status = 'failed' WHERE status = 'pending'")
-    suspend fun markPendingMessagesAsFailed(): Int
+    @Query("UPDATE chat_messages SET status = :failedStatus WHERE status = :pendingStatus")
+    suspend fun markPendingMessagesAsFailed(
+        failedStatus: String = MessageStatus.FAILED.value,
+        pendingStatus: String = MessageStatus.PENDING.value
+    ): Int
+
+    @Query("UPDATE chat_messages SET status = :pendingStatus, timestamp = :timestamp WHERE id = :messageId AND status = :failedStatus")
+    suspend fun markMessageForRetry(
+        pendingStatus: String = MessageStatus.PENDING.value,
+        timestamp: Long,
+        messageId: Long,
+        failedStatus: String = MessageStatus.FAILED.value
+    ): Int
 
     @Query("DELETE FROM chat_messages")
     suspend fun deleteAllMessages()

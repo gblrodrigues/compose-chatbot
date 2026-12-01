@@ -4,7 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +28,8 @@ fun UserMessageFooter(
     modifier: Modifier = Modifier,
     status: MessageStatus,
     chatMessage: ChatMessage,
-    onCopyMessage: (String) -> Unit
+    onCopyMessage: (String) -> Unit,
+    onRetryMessage: (Long) -> Unit
 ) {
     Row(
         modifier = modifier
@@ -58,11 +63,26 @@ fun UserMessageFooter(
             }
 
             MessageStatus.FAILED -> {
-                Text(
-                    text = stringResource(id = R.string.message_status_failed),
-                    color = FailedMessageColor,
-                    style = MaterialTheme.typography.bodySmall
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.message_status_failed),
+                        color = FailedMessageColor,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+
+                    IconButton(
+                        onClick = { onRetryMessage(chatMessage.id) }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = stringResource(id = R.string.retry_message_content_description),
+                            tint = FailedMessageColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
             }
         }
     }

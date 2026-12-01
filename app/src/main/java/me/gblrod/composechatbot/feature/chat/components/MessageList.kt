@@ -16,7 +16,8 @@ fun MessageList(
     messageList: List<ChatMessage>,
     modifier: Modifier = Modifier,
     isLoading: Boolean,
-    onCopyMessage: (String) -> Unit
+    onCopyMessage: (String) -> Unit,
+    onRetryMessage: (Long) -> Unit
 ) {
     val state = rememberLazyListState()
 
@@ -46,6 +47,9 @@ fun MessageList(
                 chatMessage = it,
                 onCopyMessage = { response ->
                     onCopyMessage(response)
+                },
+                onRetryMessage = { messageId ->
+                    onRetryMessage(messageId)
                 }
             )
         }
