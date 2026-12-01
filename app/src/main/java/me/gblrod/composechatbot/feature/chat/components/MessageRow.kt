@@ -13,16 +13,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import me.gblrod.composechatbot.domain.model.ChatMessage
 import me.gblrod.composechatbot.domain.model.MessageRole
 import me.gblrod.composechatbot.ui.theme.UserMessageColor
 
-
 @Composable
 fun MessageRow(
     chatMessage: ChatMessage,
-    onCopyMessage: (String) -> Unit
+    onCopyMessage: (String) -> Unit,
+    onRetryMessage: (Long) -> Unit
 ) {
     val isModel = chatMessage.role == MessageRole.MODEL
 
@@ -62,7 +63,7 @@ fun MessageRow(
                     Box(
                         modifier = Modifier
                             .widthIn(max = 320.dp)
-                            .clip(shape = MaterialTheme.shapes.large)
+                            .clip(shape = MaterialTheme.shapes.extraLarge)
                             .background(color = UserMessageColor)
                             .padding(
                                 horizontal = 16.dp,
@@ -71,7 +72,7 @@ fun MessageRow(
                     ) {
                         Text(
                             text = chatMessage.message,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = Color.White,
                             style = MaterialTheme.typography.bodyLarge
                         )
                     }
@@ -81,7 +82,8 @@ fun MessageRow(
             UserMessageFooter(
                 status = chatMessage.status,
                 chatMessage = chatMessage,
-                onCopyMessage = { onCopyMessage(it) }
+                onCopyMessage = { onCopyMessage(it) },
+                onRetryMessage = { onRetryMessage(it) }
             )
         }
     }

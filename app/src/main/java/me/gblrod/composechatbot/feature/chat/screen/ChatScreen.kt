@@ -31,7 +31,8 @@ fun ChatScreen(
     isLoading: Boolean,
     isHistoryLoaded: Boolean,
     isClearing: Boolean,
-    onCopyMessage: (String) -> Unit
+    onCopyMessage: (String) -> Unit,
+    onRetryMessage: (Long) -> Unit
 ) {
     var message by rememberSaveable { mutableStateOf("") }
     var hasStartedConversation by rememberSaveable { mutableStateOf(messageList.isNotEmpty()) }
@@ -72,6 +73,9 @@ fun ChatScreen(
                 messageList = messageList,
                 onCopyMessage = { response ->
                     onCopyMessage(response)
+                },
+                onRetryMessage = { messageId ->
+                    onRetryMessage(messageId)
                 },
                 modifier = Modifier.fillMaxSize()
             )

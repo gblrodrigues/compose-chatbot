@@ -21,7 +21,7 @@ val ButtonOnCopyMessageColor = Color(0xFF4CAF50)
 
 // Status Messages colors
 val PendingMessageColor = Color(0xFFBBA9DC)
-val FailedMessageColor = Color(0xFFFF6D00)
+val FailedMessageColor = Color(0xFF9F6B22)
 
 // Quick Prompt colors
 val QuickPromptContainerColor = Color(0xFF53515A)

@@ -37,7 +37,8 @@ fun ComposeChatbotApp(
     isLoading: Boolean,
     events: Flow<ChatUiEvent>,
     isHistoryLoaded: Boolean,
-    isClearing: Boolean
+    isClearing: Boolean,
+    onRetryMessage: (Long) -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -100,6 +101,9 @@ fun ComposeChatbotApp(
                         )
                     )
                 }
+            },
+            onRetryMessage = { messageId ->
+                onRetryMessage(messageId)
             },
             modifier = Modifier
                 .fillMaxSize()

@@ -160,6 +160,16 @@ class ChatRepositoryImpl @Inject constructor(
     override suspend fun clearMessages() = safeDatabaseCall {
         chatMessageDao.deleteAllMessages()
     }
+
+    override suspend fun markMessageForRetry(messageId: Long): Boolean =
+        safeDatabaseCall {
+            val updatedRows = chatMessageDao.markMessageForRetry(
+                messageId = messageId,
+                timestamp = System.currentTimeMillis()
+            )
+
+            updatedRows == 1
+        }
 }
 
 private suspend fun <T> safeDatabaseCall(block: suspend () -> T): T {

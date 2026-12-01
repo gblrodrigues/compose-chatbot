@@ -14,4 +14,5 @@ interface ChatRepository {
     suspend fun completeUserMessage(userMessageId: Long, modelMessage: ChatMessage)
     suspend fun markPendingMessagesAsFailed(): Int
     suspend fun clearMessages()
+    suspend fun markMessageForRetry(messageId: Long): Boolean
 }

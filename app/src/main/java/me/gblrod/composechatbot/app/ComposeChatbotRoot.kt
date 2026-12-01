@@ -33,7 +33,8 @@ fun ComposeChatbotRoot(
                 isLoading = chatViewModel.isLoading,
                 events = chatViewModel.events,
                 isHistoryLoaded = chatViewModel.isHistoryLoaded,
-                isClearing = chatViewModel.isClearing
+                isClearing = chatViewModel.isClearing,
+                onRetryMessage = { chatViewModel.retryMessage(messageId = it) }
             )
         }
     }

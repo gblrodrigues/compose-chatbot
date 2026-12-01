@@ -137,17 +137,7 @@ class ChatViewModel @Inject constructor(
                     }
                 } else e
 
-                val message = when (error) {
-                    is ChatException.Network -> R.string.chat_exception_network
-                    is ChatException.QuotaExceeded -> R.string.chat_exception_quota_exceeded
-                    is ChatException.Timeout -> R.string.chat_exception_timeout
-                    is ChatException.ContentBlocked -> R.string.chat_exception_content_blocked
-                    is ChatException.Server -> R.string.chat_exception_server
-                    is ChatException.Persistence -> R.string.chat_exception_persistence
-                    is ChatException.Unknown -> R.string.chat_exception_unknown
-                }
-
-                _events.send(element = ChatUiEvent.ShowSnackbar(message))
+                _events.send(element = ChatUiEvent.ShowSnackbar(error.toMessageResource()))
 
             } finally {
                 isLoading = false
@@ -182,5 +172,83 @@ class ChatViewModel @Inject constructor(
                 isClearing = false
             }
         }
+    }
+
+
+    fun retryMessage(messageId: Long) {
+        if (!isHistoryLoaded || isLoading || isClearing) return
+
+        val messageIndex = messageList.indexOfFirst {
+            it.id == messageId
+        }
+
+        if (messageIndex == -1) return
+        val failedMessage = messageList[messageIndex]
+        if (failedMessage.role != MessageRole.USER || failedMessage.status != MessageStatus.FAILED) return
+
+        val history = messageList.filter { it.status == MessageStatus.SENT }
+
+        isLoading = true
+
+        currentJob = viewModelScope.launch {
+            try {
+                val markedForRetry = chatRepository.markMessageForRetry(messageId)
+
+                if (!markedForRetry) return@launch
+
+                val response = chatRepository.sendMessage(
+                    question = failedMessage.message,
+                    history = history,
+                    imageUri = failedMessage.imagePath
+                )
+
+                val modelMessage = ChatMessage(
+                    message = response,
+                    role = MessageRole.MODEL
+                )
+
+                chatRepository.completeUserMessage(
+                    userMessageId = messageId,
+                    modelMessage = modelMessage
+                )
+
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: ChatException) {
+                Log.e("ChatViewModel", "Erro ao tentar reenviar mensagem", e)
+
+                val error = try {
+                    chatRepository.updateMessageStatus(
+                        messageId = messageId,
+                        status = MessageStatus.FAILED
+                    )
+
+                    e
+                } catch (persistenceError: ChatException.Persistence) {
+                    Log.e("ChatViewModel", "Erro ao atualizar status da mensagem", persistenceError)
+
+                    persistenceError
+                }
+
+                _events.send(element = ChatUiEvent.ShowSnackbar(error.toMessageResource()))
+
+            } finally {
+                isLoading = false
+                currentJob = null
+            }
+        }
+    }
+}
+
+private fun ChatException.toMessageResource(): Int {
+    return when (this) {
+        is ChatException.Network -> R.string.chat_exception_network
+        is ChatException.QuotaExceeded -> R.string.chat_exception_quota_exceeded
+        is ChatException.Timeout -> R.string.chat_exception_timeout
+        is ChatException.ContentBlocked -> R.string.chat_exception_content_blocked
+        is ChatException.Server -> R.string.chat_exception_server
+        is ChatException.Persistence -> R.string.chat_exception_persistence
+        is ChatException.Unknown -> R.string.chat_exception_unknown
     }
 }

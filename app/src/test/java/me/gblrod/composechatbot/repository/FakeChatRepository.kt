@@ -69,6 +69,10 @@ class FakeChatRepository(
         throw NotImplementedError()
     }
 
+    override suspend fun markMessageForRetry(messageId: Long): Boolean {
+        throw NotImplementedError()
+    }
+
     enum class Operation {
         MARK_PENDING_MESSAGES_AS_FAILED,
         COLLECT_MESSAGES
