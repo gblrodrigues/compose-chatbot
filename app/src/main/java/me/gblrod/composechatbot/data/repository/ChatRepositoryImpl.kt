@@ -164,8 +164,7 @@ class ChatRepositoryImpl @Inject constructor(
     override suspend fun markMessageForRetry(messageId: Long): Boolean =
         safeDatabaseCall {
             val updatedRows = chatMessageDao.markMessageForRetry(
-                messageId = messageId,
-                timestamp = System.currentTimeMillis()
+                messageId = messageId
             )
 
             updatedRows == 1
