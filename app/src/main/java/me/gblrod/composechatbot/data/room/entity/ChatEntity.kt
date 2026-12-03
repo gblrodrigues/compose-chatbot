@@ -15,5 +15,7 @@ data class ChatEntity(
     @ColumnInfo(defaultValue = "'sent'")
     val status: String = MessageStatus.SENT.value,
     @ColumnInfo(name = "image_path")
-    val imagePath: String? = null
+    val imagePath: String? = null,
+    @ColumnInfo(name = "reply_to_message_id")
+    val replyToMessageId: Long? = null
 )

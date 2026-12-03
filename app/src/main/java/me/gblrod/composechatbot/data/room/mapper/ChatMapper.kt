@@ -12,7 +12,8 @@ fun ChatEntity.toChatMessage() = ChatMessage(
         it.value == role
     } ?: throw IllegalStateException("Unknown message role in database: $role"),
     status = MessageStatus.from(value = status),
-    imagePath = imagePath
+    imagePath = imagePath,
+    replyToMessageId = replyToMessageId
 )
 
 fun ChatMessage.toChatEntity() = ChatEntity(
@@ -20,5 +21,6 @@ fun ChatMessage.toChatEntity() = ChatEntity(
     message = message,
     role = role.value,
     status = status.value,
-    imagePath = imagePath
+    imagePath = imagePath,
+    replyToMessageId = replyToMessageId
 )

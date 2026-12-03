@@ -7,7 +7,7 @@ import me.gblrod.composechatbot.data.room.entity.ChatEntity
 
 @Database(
     entities = [ChatEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 abstract class ComposeChatbotDatabase : RoomDatabase() {

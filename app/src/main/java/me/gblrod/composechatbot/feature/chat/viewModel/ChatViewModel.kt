@@ -186,7 +186,9 @@ class ChatViewModel @Inject constructor(
         val failedMessage = messageList[messageIndex]
         if (failedMessage.role != MessageRole.USER || failedMessage.status != MessageStatus.FAILED) return
 
-        val history = messageList.filter { it.status == MessageStatus.SENT }
+        val history = messageList
+            .take(messageIndex)
+            .filter { it.status == MessageStatus.SENT }
 
         isLoading = true
 

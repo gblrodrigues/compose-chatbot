@@ -5,7 +5,8 @@ data class ChatMessage(
     val role: MessageRole,
     val id: Long = 0,
     val status: MessageStatus = MessageStatus.SENT,
-    val imagePath: String? = null
+    val imagePath: String? = null,
+    val replyToMessageId: Long? = null
 )
 
 enum class MessageRole(
