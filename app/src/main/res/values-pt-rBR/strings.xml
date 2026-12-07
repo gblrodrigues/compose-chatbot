@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">ComposeChatbot</string>
+    <string name="app_launcher_name">Compose IA</string>
+
+    <!-- Topbar -->
+    <string name="change_theme">Mudar tema</string>
+    <string name="clear_history_content_description">Limpar histórico de chat</string>
+
+    <!-- ChatScreen -->
+    <string name="placeholder" tools:ignore="TypographyEllipsis">Escreva uma mensagem</string>
+    <string name="welcome_message_1">Por onde começamos?</string>
+    <string name="welcome_message_2">Em que posso ajudar hoje?</string>
+    <string name="welcome_message_3">Estou aqui para ajudar. O que você tem em mente?</string>
+    <string name="welcome_message_4">O que gostaria de explorar hoje?</string>
+    <string name="welcome_message_5">Pode perguntar! Estou aqui.</string>
+    <string name="send_message_content_description">Enviar mensagem</string>
+    <string name="send_file_content_description">Enviar arquivo</string>
+    <string name="remove_image_content_description">Remover imagem anexada</string>
+    <string name="typing_indicator" tools:ignore="TypographyEllipsis">Pensando...</string>
+
+    <!-- AlertDialog -->
+    <string name="clear_history_title">Limpar conversa</string>
+    <string name="clear_history_description">Tem certeza que quer limpar o histórico da conversa?</string>
+    <string name="confirm_alert_dialog_button">Confirmar</string>
+    <string name="cancel_alert_dialog_button">Cancelar</string>
+
+    <!-- QuickPrompts -->
+    <string name="quick_prompt_email_suggestion">Escrever e-mail</string>
+    <string name="quick_prompt_email_prompt">Me ajude a escrever um e-mail profissional. Pergunte apenas uma pergunta breve sobre o seu propósito.</string>
+    <string name="quick_prompt_summarize_suggestion">Resumir um texto</string>
+    <string name="quick_prompt_summarize_prompt">Resuma brevemente o seguinte texto.</string>
+    <string name="quick_prompt_ideas_suggestion">Ideias criativas</string>
+    <string name="quick_prompt_ideas_prompt">Sugira 3 ideias criativas com descrições breves.</string>
+    <string name="quick_prompt_explain_coding_suggestion">Explicar código</string>
+    <string name="quick_prompt_explain_coding_prompt">Explique brevemente um conceito de programação com um exemplo simples.</string>
+
+    <!-- Exceptions -->
+    <string name="chat_exception_network">Verifique sua conexão com a Internet.</string>
+    <string name="chat_exception_quota_exceeded">Limite de uso excedido. Tente novamente mais tarde.</string>
+    <string name="chat_exception_timeout">A solicitação demorou muito. Tente novamente.</string>
+    <string name="chat_exception_content_blocked">Não foi possível processar esta mensagem.</string>
+    <string name="chat_exception_server">Houve um erro no servidor. Tente novamente mais tarde.</string>
+    <string name="chat_exception_persistence">Ocorreu um erro ao salvar a mensagem.</string>
+    <string name="chat_exception_unknown">Ocorreu um erro inesperado. Tente novamente.</string>
+
+    <!-- StatusMessages -->
+    <string name="message_status_pending" tools:ignore="TypographyEllipsis">Enviando...</string>
+    <string name="message_status_sent">Enviado</string>
+    <string name="message_status_failed">Erro ao enviar</string>
+    <string name="retry_message_content_description">Reenviar mensagem</string>
+
+    <!-- Copy Response -->
+    <string name="copy_message">Copiar mensagem</string>
+    <string name="copy_message_success">Mensagem copiada para a área de transferência!</string>
+    <string name="message_copied">Mensagem copiada para a área de transferência!</string>
+</resources>
