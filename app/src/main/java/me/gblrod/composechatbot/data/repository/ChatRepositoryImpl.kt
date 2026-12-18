@@ -12,6 +12,7 @@ import com.google.firebase.ai.type.content
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import me.gblrod.composechatbot.data.remote.safeApiCall
@@ -78,11 +79,11 @@ class ChatRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun sendMessage(
+    override fun sendMessageStream(
         question: String,
         history: List<ChatMessage>,
         imageUri: String?
-    ): String {
+    ): Flow<String> = flow {
         val bitmap: Bitmap? = imageUri?.let { path ->
             safeDatabaseCall {
                 withContext(Dispatchers.IO) {
@@ -98,7 +99,7 @@ class ChatRepositoryImpl @Inject constructor(
             }
         }
 
-        return try {
+        try {
             safeApiCall {
                 val firebaseHistory = history.map { message ->
                     content(role = message.role.value) {
@@ -118,11 +119,11 @@ class ChatRepositoryImpl @Inject constructor(
                     history = firebaseHistory
                 )
 
-                val response = chat.sendMessage(
-                    prompt = userContent
-                )
-
-                response.text ?: throw IllegalStateException("Resposta vazia do Gemini.")
+                chat.sendMessageStream(prompt = userContent).collect {
+                    it.text?.let { partialText ->
+                        emit(value = partialText)
+                    }
+                }
             }
         } finally {
             bitmap?.recycle()

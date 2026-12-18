@@ -8,7 +8,7 @@ import me.gblrod.composechatbot.domain.model.MessageStatus
 interface ChatRepository {
     val messages: Flow<List<ChatMessage>>
     suspend fun saveImage(uri: Uri): String
-    suspend fun sendMessage(question: String, history: List<ChatMessage>, imageUri: String? = null): String
+    fun sendMessageStream(question: String, history: List<ChatMessage>, imageUri: String? = null): Flow<String>
     suspend fun insertMessage(message: ChatMessage): Long
     suspend fun updateMessageStatus(messageId: Long, status: MessageStatus)
     suspend fun completeUserMessage(userMessageId: Long, modelMessage: ChatMessage)

@@ -49,7 +49,7 @@ class FakeChatRepository(
         _messages.value = messages
     }
 
-    override suspend fun sendMessage(question: String, history: List<ChatMessage>, imageUri: String?): String {
+    override fun sendMessageStream(question: String, history: List<ChatMessage>, imageUri: String?): Flow<String> {
         throw NotImplementedError()
     }
 
