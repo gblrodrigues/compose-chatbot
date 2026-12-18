@@ -21,9 +21,13 @@ fun MessageList(
 ) {
     val state = rememberLazyListState()
 
-    LaunchedEffect(messageList.size, isLoading) {
+    LaunchedEffect(
+        key1 = messageList.size,
+        key2 = isLoading,
+        key3 = messageList.lastOrNull()?.message?.length
+    ) {
         if (messageList.isNotEmpty() || isLoading) {
-            state.animateScrollToItem(index = 0)
+            state.scrollToItem(index = 0)
         }
     }
 
@@ -33,8 +37,10 @@ fun MessageList(
         reverseLayout = true,
         contentPadding = PaddingValues(vertical = 8.dp)
     ) {
-        if (isLoading) {
-            item {
+        if (isLoading && messageList.none { it.id == -1L }) {
+            item(
+                key = "typing_indicator"
+            ) {
                 TypingIndicator()
             }
         }

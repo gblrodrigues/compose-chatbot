@@ -39,6 +39,14 @@ class ChatViewModel @Inject constructor(
     var isClearing by mutableStateOf(false)
         private set
 
+    var streamingMessage by mutableStateOf<ChatMessage?>(null)
+        private set
+
+    val displayedMessages: List<ChatMessage>
+        get() = messageList + listOfNotNull(element = streamingMessage?.takeIf { it.message.isNotBlank() })
+
+    private var streamingUserMessageId: Long? = null
+
     private val _events = Channel<ChatUiEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
@@ -56,9 +64,26 @@ class ChatViewModel @Inject constructor(
                 _events.send(element = ChatUiEvent.ShowSnackbar(message = R.string.chat_exception_persistence))
             }
 
-            chatRepository.messages.collect {
+            chatRepository.messages.collect { messages ->
                 messageList.clear()
-                messageList.addAll(elements = it)
+                messageList.addAll(elements = messages)
+
+                val userMessageId = streamingUserMessageId
+                val currentStreamingMessage = streamingMessage
+
+                if (userMessageId != null && currentStreamingMessage != null) {
+                    val userMessageSent = messages.any {
+                        it.id == userMessageId && it.status == MessageStatus.SENT
+                    }
+
+                    val modelMessagePersisted = messages.any {
+                        it.role == MessageRole.MODEL && it.message == currentStreamingMessage.message
+                    }
+
+                    if (userMessageSent && modelMessagePersisted) {
+                        clearStreamingMessage()
+                    }
+                }
 
                 isHistoryLoaded = true
             }
@@ -96,26 +121,19 @@ class ChatViewModel @Inject constructor(
 
                 userMessageId = insertedMessageId
 
-                val response = chatRepository.sendMessage(
+                streamModelMessage(
                     question = cleanQuestion,
                     history = history,
-                    imageUri = imagePath
-                )
-
-                val modelMessage = ChatMessage(
-                    message = response,
-                    role = MessageRole.MODEL
-                )
-
-                chatRepository.completeUserMessage(
-                    userMessageId = insertedMessageId,
-                    modelMessage = modelMessage
+                    imageUri = imagePath,
+                    userMessageId = insertedMessageId
                 )
 
             } catch (e: CancellationException) {
+                clearStreamingMessage()
                 throw e
 
             } catch (e: ChatException) {
+                clearStreamingMessage()
                 Log.e("ChatViewModel", "Erro ao enviar mensagem", e)
 
                 val error = if (userMessageId != null) {
@@ -198,26 +216,19 @@ class ChatViewModel @Inject constructor(
 
                 if (!markedForRetry) return@launch
 
-                val response = chatRepository.sendMessage(
+                streamModelMessage(
                     question = failedMessage.message,
                     history = history,
-                    imageUri = failedMessage.imagePath
-                )
-
-                val modelMessage = ChatMessage(
-                    message = response,
-                    role = MessageRole.MODEL
-                )
-
-                chatRepository.completeUserMessage(
-                    userMessageId = messageId,
-                    modelMessage = modelMessage
+                    imageUri = failedMessage.imagePath,
+                    userMessageId = messageId
                 )
 
             } catch (e: CancellationException) {
+                clearStreamingMessage()
                 throw e
 
             } catch (e: ChatException) {
+                clearStreamingMessage()
                 Log.e("ChatViewModel", "Erro ao tentar reenviar mensagem", e)
 
                 val error = try {
@@ -241,16 +252,60 @@ class ChatViewModel @Inject constructor(
             }
         }
     }
-}
 
-private fun ChatException.toMessageResource(): Int {
-    return when (this) {
-        is ChatException.Network -> R.string.chat_exception_network
-        is ChatException.QuotaExceeded -> R.string.chat_exception_quota_exceeded
-        is ChatException.Timeout -> R.string.chat_exception_timeout
-        is ChatException.ContentBlocked -> R.string.chat_exception_content_blocked
-        is ChatException.Server -> R.string.chat_exception_server
-        is ChatException.Persistence -> R.string.chat_exception_persistence
-        is ChatException.Unknown -> R.string.chat_exception_unknown
+    private fun clearStreamingMessage() {
+        streamingMessage = null
+        streamingUserMessageId = null
+    }
+
+    private suspend fun streamModelMessage(
+        question: String,
+        history: List<ChatMessage>,
+        imageUri: String?,
+        userMessageId: Long
+    ) {
+        streamingUserMessageId = userMessageId
+
+        val accumulatedResponse = StringBuilder()
+
+        streamingMessage = ChatMessage(
+            id = -1L,
+            message = "",
+            role = MessageRole.MODEL
+        )
+
+        chatRepository.sendMessageStream(
+            question = question,
+            history = history,
+            imageUri = imageUri
+        ).collect { chunk ->
+            accumulatedResponse.append(chunk)
+
+            streamingMessage = streamingMessage?.copy(
+                message = accumulatedResponse.toString()
+            )
+        }
+
+        val modelMessage = ChatMessage(
+            message = accumulatedResponse.toString(),
+            role = MessageRole.MODEL
+        )
+
+        chatRepository.completeUserMessage(
+            userMessageId = userMessageId,
+            modelMessage = modelMessage
+        )
+    }
+
+    private fun ChatException.toMessageResource(): Int {
+        return when (this) {
+            is ChatException.Network -> R.string.chat_exception_network
+            is ChatException.QuotaExceeded -> R.string.chat_exception_quota_exceeded
+            is ChatException.Timeout -> R.string.chat_exception_timeout
+            is ChatException.ContentBlocked -> R.string.chat_exception_content_blocked
+            is ChatException.Server -> R.string.chat_exception_server
+            is ChatException.Persistence -> R.string.chat_exception_persistence
+            is ChatException.Unknown -> R.string.chat_exception_unknown
+        }
     }
 }

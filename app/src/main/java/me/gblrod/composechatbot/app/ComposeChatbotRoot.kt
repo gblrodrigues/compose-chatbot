@@ -20,7 +20,7 @@ fun ComposeChatbotRoot(
             themeOptions = state.themeOptions
         ) {
             ComposeChatbotApp(
-                messageList = chatViewModel.messageList,
+                messageList = chatViewModel.displayedMessages,
                 currentTheme = state.themeOptions,
                 onThemeSelected = { settingsViewModel.setTheme(theme = it) },
                 onClearConversation = { chatViewModel.clearConversation() },
