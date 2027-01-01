@@ -159,6 +159,11 @@ class ChatRepositoryImpl @Inject constructor(
     }
 
     override suspend fun clearMessages() = safeDatabaseCall {
+        withContext(Dispatchers.IO) {
+            val imagesDir = File(context.filesDir, "chat_images")
+            if (imagesDir.exists()) imagesDir.deleteRecursively()
+        }
+
         chatMessageDao.deleteAllMessages()
     }
 
